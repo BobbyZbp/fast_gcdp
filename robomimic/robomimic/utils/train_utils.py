@@ -61,7 +61,8 @@ def get_exp_dir(config, auto_remove_exp_dir=False, resume=False):
     if resume:
         assert os.path.exists(base_output_dir), "Resuming training run, but output dir {} does not exist".format(base_output_dir)
         subdir_lst = os.listdir(base_output_dir)
-        time_str = sorted(subdir_lst)[-1]  # get the most recent subdirectory
+        assert len(subdir_lst) == 1, "Found more than one subdir {} in output dir {}".format(subdir_lst, base_output_dir)
+        time_str = subdir_lst[0]
         assert os.path.isdir(os.path.join(base_output_dir, time_str)), "Found item {} that is not a subdirectory in {}".format(time_str, base_output_dir)
     elif os.path.exists(base_output_dir):
         if not auto_remove_exp_dir:
@@ -113,7 +114,7 @@ def load_data_for_training(config, obs_keys):
 
     # load the dataset into memory
     if config.experiment.validate:
-        # assert not config.train.hdf5_normalize_obs, "no support for observation normalization with validation data yet"
+        assert not config.train.hdf5_normalize_obs, "no support for observation normalization with validation data yet"
         assert (train_filter_by_attribute is not None) and (valid_filter_by_attribute is not None), \
             "did not specify filter keys corresponding to train and valid split in dataset" \
             " - please fill config.train.hdf5_filter_key and config.train.hdf5_validation_filter_key"

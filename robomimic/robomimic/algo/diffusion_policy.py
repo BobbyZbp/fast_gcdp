@@ -213,9 +213,16 @@ class DiffusionPolicyUNet(PolicyAlgo):
             noise_pred = self.nets["policy"]["noise_pred_net"](
                 noisy_actions, timesteps, global_cond=obs_cond)
             
-            # L2 loss
+            # L2 Loss
+            # --- hotfix: make noise_pred and noise match along time dimension ---
+            if noise_pred.shape != noise.shape:
+                # noise_pred: [B, T1, D], noise: [B, T2, D]
+                min_T = min(noise_pred.shape[1], noise.shape[1])
+                noise_pred = noise_pred[:, :min_T]
+                noise      = noise[:, :min_T]
+
             loss = F.mse_loss(noise_pred, noise)
-            
+
             # logging
             losses = {
                 "l2_loss": loss
@@ -284,9 +291,22 @@ class DiffusionPolicyUNet(PolicyAlgo):
         # obs_dict: key: [1,D]
         To = self.algo_config.horizon.observation_horizon
         Ta = self.algo_config.horizon.action_horizon
+
+        # TODO: obs_queue already handled by frame_stack
+        # make sure we have at least To observations in obs_queue
+        # if not enough, repeat
+        # if already full, append one to the obs_queue
+        # n_repeats = max(To - len(self.obs_queue), 1)
+        # self.obs_queue.extend([obs_dict] * n_repeats)
         
         if len(self.action_queue) == 0:
             # no actions left, run inference
+            # turn obs_queue into dict of tensors (concat at T dim)
+            # import pdb; pdb.set_trace()
+            # obs_dict_list = TensorUtils.list_of_flat_dict_to_dict_of_list(list(self.obs_queue))
+            # obs_dict_tensor = dict((k, torch.cat(v, dim=0).unsqueeze(0)) for k,v in obs_dict_list.items())
+            
+            # run inference
             # [1,T,Da]
             action_sequence = self._get_action_trajectory(obs_dict=obs_dict)
             
@@ -301,70 +321,124 @@ class DiffusionPolicyUNet(PolicyAlgo):
         action = action.unsqueeze(0)
         return action
         
+#     def _get_action_trajectory(self, obs_dict, goal_dict=None):
+#         assert not self.nets.training
+#         To = self.algo_config.horizon.observation_horizon
+#         Ta = self.algo_config.horizon.action_horizon
+#         Tp = self.algo_config.horizon.prediction_horizon
+#         action_dim = self.ac_dim
+#         if self.algo_config.ddpm.enabled is True:
+#             num_inference_timesteps = self.algo_config.ddpm.num_inference_timesteps
+#         elif self.algo_config.ddim.enabled is True:
+#             num_inference_timesteps = self.algo_config.ddim.num_inference_timesteps
+#         else:
+#             raise ValueError
+        
+#         # select network
+#         nets = self.nets
+#         if self.ema is not None:
+#             nets = self.ema.averaged_model
+        
+#         # encode obs
+#         inputs = {
+#             "obs": obs_dict,
+#             "goal": goal_dict
+#         }
+#         for k in self.obs_shapes:
+#             # first two dimensions should be [B, T] for inputs
+#             assert inputs["obs"][k].ndim - 2 == len(self.obs_shapes[k])
+#         obs_features = TensorUtils.time_distributed(inputs, nets["policy"]["obs_encoder"], inputs_as_kwargs=True)
+#         assert obs_features.ndim == 3  # [B, T, D]
+#         B = obs_features.shape[0]
+
+#         # reshape observation to (B,obs_horizon*obs_dim)
+#         obs_cond = obs_features.flatten(start_dim=1)
+
+#         # initialize action from Guassian noise
+#         noisy_action = torch.randn(
+#             (B, Tp, action_dim), device=self.device)
+#         naction = noisy_action
+        
+#         # init scheduler
+#         self.noise_scheduler.set_timesteps(num_inference_timesteps)
+
+#         for k in self.noise_scheduler.timesteps:
+#             # predict noise
+#             noise_pred = nets["policy"]["noise_pred_net"](
+#                 sample=naction, 
+#                 timestep=k,
+#                 global_cond=obs_cond
+#             )
+
+#             # inverse diffusion step (remove noise)
+#             naction = self.noise_scheduler.step(
+#                 model_output=noise_pred,
+#                 timestep=k,
+#                 sample=naction
+#             ).prev_sample
+
+#         # process action using Ta
+#         start = To - 1
+#         end = start + Ta
+#         action = naction[:,start:end]
+#         return action
+
     def _get_action_trajectory(self, obs_dict, goal_dict=None):
         assert not self.nets.training
         To = self.algo_config.horizon.observation_horizon
         Ta = self.algo_config.horizon.action_horizon
         Tp = self.algo_config.horizon.prediction_horizon
         action_dim = self.ac_dim
-        if self.algo_config.ddpm.enabled is True:
+        if self.algo_config.ddpm.enabled:
             num_inference_timesteps = self.algo_config.ddpm.num_inference_timesteps
-        elif self.algo_config.ddim.enabled is True:
+        elif self.algo_config.ddim.enabled:
             num_inference_timesteps = self.algo_config.ddim.num_inference_timesteps
         else:
             raise ValueError
-        
-        # select network
         nets = self.nets
         if self.ema is not None:
             nets = self.ema.averaged_model
-        
-        # encode obs
-        inputs = {
-            "obs": obs_dict,
-            "goal": goal_dict
-        }
-        for k in self.obs_shapes:
-            # first two dimensions should be [B, T] for inputs
-            if inputs["obs"][k].ndim - 1 == len(self.obs_shapes[k]):
-                # adding time dimension if not present -- this is required as
-                # frame stacking is not invoked when sequence length is 1
-                inputs["obs"][k] = inputs["obs"][k].unsqueeze(1)
-            assert inputs["obs"][k].ndim - 2 == len(self.obs_shapes[k])
-        obs_features = TensorUtils.time_distributed(inputs, nets["policy"]["obs_encoder"], inputs_as_kwargs=True)
-        assert obs_features.ndim == 3  # [B, T, D]
+        inputs = {"obs": obs_dict, "goal": goal_dict}
+        for k, per_step_shape in self.obs_shapes.items():
+            x = inputs["obs"][k]
+            if x.ndim == len(per_step_shape):
+                x = x.unsqueeze(0).unsqueeze(1)
+                repeat_factors = [1, To] + [1] * len(per_step_shape)
+                x = x.repeat(*repeat_factors)
+            elif x.ndim == len(per_step_shape) + 1:
+                x = x.unsqueeze(1)
+                repeat_factors = [1, To] + [1] * len(per_step_shape)
+                x = x.repeat(*repeat_factors)
+            elif x.ndim == len(per_step_shape) + 2:
+                pass
+            else:
+                raise AssertionError(
+                    f"Unexpected obs shape for key {k}: got {tuple(x.shape)}, "
+                    f"expected per-step shape {per_step_shape} with leading [B, T]."
+                )
+            inputs["obs"][k] = x
+        obs_features = TensorUtils.time_distributed(
+            inputs, nets["policy"]["obs_encoder"], inputs_as_kwargs=True
+        )
         B = obs_features.shape[0]
-
-        # reshape observation to (B,obs_horizon*obs_dim)
         obs_cond = obs_features.flatten(start_dim=1)
-
-        # initialize action from Guassian noise
-        noisy_action = torch.randn(
-            (B, Tp, action_dim), device=self.device)
+        noisy_action = torch.randn((B, Tp, action_dim), device=self.device)
         naction = noisy_action
-        
-        # init scheduler
         self.noise_scheduler.set_timesteps(num_inference_timesteps)
-
         for k in self.noise_scheduler.timesteps:
-            # predict noise
             noise_pred = nets["policy"]["noise_pred_net"](
-                sample=naction, 
+                sample=naction,
                 timestep=k,
-                global_cond=obs_cond
+                global_cond=obs_cond,
             )
-
-            # inverse diffusion step (remove noise)
             naction = self.noise_scheduler.step(
                 model_output=noise_pred,
                 timestep=k,
-                sample=naction
+                sample=naction,
             ).prev_sample
-
-        # process action using Ta
         start = To - 1
         end = start + Ta
-        action = naction[:,start:end]
+        action = naction[:, start:end]
         return action
 
     def serialize(self):

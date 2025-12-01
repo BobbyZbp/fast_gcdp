@@ -212,12 +212,12 @@ class BaseConfig(Config):
         # the desired value of self.train.action_config is: 
         # {
         #   "action/eef_pos": {
-        #       "normalization": "min_max"
+        #       "normalization": "min_max",
+        #       "rot_conversion: None  
         #   },
         #   "action/eef_rot": {
         #       "normalization": None,
-        #       "format": "rot_6d",
-        #       "convert_at_runtime": "rot_euler"
+        #       "rot_conversion: "axis_angle_to_6d"
         #   }
         # }
         self.train.action_config = {
