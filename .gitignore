@@ -217,7 +217,7 @@ videos/
 pretrained*/
 *.hdf5
 *.mp4
-*.pth
+# *.pth
 
 # Robomimic / robosuite logs & outputs
 **/logs/
