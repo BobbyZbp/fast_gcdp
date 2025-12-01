@@ -214,9 +214,9 @@ __marimo__/
 datasets*/
 datasets_v01/
 videos/
-pretrained*/
-*.hdf5
-*.mp4
+# pretrained*/
+# *.hdf5
+# *.mp4
 # *.pth
 
 # Robomimic / robosuite logs & outputs
