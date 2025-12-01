@@ -1,10 +1,11 @@
+# robomimic_venv.yml  (remove 'prefix')
 name: robomimic_venv
 channels:
+  - conda-forge
   - defaults
 dependencies:
   - python=3.10.19
   - pip
-  - numpy
+  - numpy<2
   - cmake
   - matplotlib
-prefix: /home/gc9616/miniconda3/envs/robomimic_venv
