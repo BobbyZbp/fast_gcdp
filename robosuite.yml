@@ -1,0 +1,10 @@
+name: robosuite
+channels:
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - scipy
+  - numba
+  - matplotlib
+prefix: /home/gc9616/miniconda3/envs/robosuite

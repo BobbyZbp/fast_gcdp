@@ -1,0 +1,7 @@
+name: robomimic_v01
+channels:
+  - defaults
+dependencies:
+  - python=3.8
+  - pip
+prefix: /home/gc9616/miniconda3/envs/robomimic_v01
