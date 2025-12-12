@@ -29,6 +29,8 @@ def main():
             "robot0_gripper_qpos",
             "object",
         ],
+        action_keys=["actions"],
+        action_config=dict(),
         dataset_keys=[],
         frame_stack=1,
         seq_length=1,
