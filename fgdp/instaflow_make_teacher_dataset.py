@@ -17,7 +17,11 @@ def main():
     base_ds = FGDPDataset(args.expert_dataset)
     obs = base_ds.obs.to(args.device)
 
-    teacher = FGDPModel(base_ds.obs_dim, base_ds.act_dim).to(args.device)
+    # teacher = FGDPModel(base_ds.obs_dim, base_ds.act_dim).to(args.device)
+    obs_dim = base_ds.obs.shape[1]
+    act_dim = base_ds.actions.shape[1]
+    teacher = FGDPModel(obs_dim, act_dim).to(args.device)
+
     teacher.load_state_dict(torch.load(args.dp_ckpt, map_location=args.device))
     teacher.eval()
 
