@@ -462,7 +462,8 @@ class DiffusionPolicyUNet(PolicyAlgo):
             load_optimizers (bool): whether to load optimizers and lr_schedulers from the model_dict;
                 used when resuming training from a checkpoint
         """
-        self.nets.load_state_dict(model_dict["nets"])
+        # self.nets.load_state_dict(model_dict["nets"])
+        self.nets.load_state_dict(model_dict["nets"], strict=False)
 
         # for backwards compatibility
         if "optimizers" not in model_dict:
