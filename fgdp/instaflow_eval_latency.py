@@ -23,7 +23,6 @@ def main():
 
     for _ in range(50):
         model.sample(obs, K=args.K)
-    torch.cuda.synchronize()
 
     t0 = time.time()
     for _ in range(args.iters):
