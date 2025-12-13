@@ -111,7 +111,10 @@ class EnvRobosuite(EB.EnvBase):
             kwargs["camera_depth"] = use_depth_obs # rename kwarg
 
         self._env_name = env_name
-
+        #update 2025/12/12 (solve lite_physics error):
+        kwargs.pop("lite_physics", None)
+        
+        
         self._init_kwargs = deepcopy(kwargs)
         self.env = robosuite.make(self._env_name, **kwargs)
         self.lang = lang
