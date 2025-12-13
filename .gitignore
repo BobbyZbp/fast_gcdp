@@ -222,3 +222,4 @@ videos/
 # Robomimic / robosuite logs & outputs
 **/logs/
 **/wandb/
+fgdp/fgdp_models/
