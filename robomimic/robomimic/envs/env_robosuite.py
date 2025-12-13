@@ -116,6 +116,17 @@ class EnvRobosuite(EB.EnvBase):
         
         
         self._init_kwargs = deepcopy(kwargs)
+        
+        
+        #update 2025/12/12:
+        # compatibility: remove kwargs not supported by current robosuite version
+        kwargs.pop("lite_physics", None)
+
+        # compatibility: controller config schema mismatch across robosuite versions
+        kwargs.pop("controller_configs", None)
+        kwargs.pop("controller_config", None)
+
+        
         self.env = robosuite.make(self._env_name, **kwargs)
         self.lang = lang
         self._lang_emb = LangUtils.get_lang_emb(self.lang)
