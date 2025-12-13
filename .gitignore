@@ -223,3 +223,9 @@ videos/
 **/logs/
 **/wandb/
 fgdp/fgdp_models/
+
+data/
+runs/
+*.pt
+*.npz
+
