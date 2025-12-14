@@ -1,0 +1,15 @@
+TASK: transport | MODALITY: low-dim | MODEL: InstaFlow-DP
+
+=== BASELINE ===
+k=1
+K=1  offline_action_MSE=0.059757  smooth(gt)=0.135483  smooth(pred)=1.054023
+
+k=5
+K=5  offline_action_MSE=0.032320  smooth(gt)=0.135483  smooth(pred)=0.086745
+
+=== GOAL ABLATION ===
+zero_goal
+K=1  offline_action_MSE=0.067064  smooth(gt)=0.135483  smooth(pred)=1.120705
+
+shuffle_goal
+K=1  offline_action_MSE=0.062534  smooth(gt)=0.135483  smooth(pred)=1.053546

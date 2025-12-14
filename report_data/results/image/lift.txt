@@ -1,0 +1,19 @@
+TASK: lift | MODALITY: image | MODEL: InstaFlow-DP
+
+=== BASELINE ===
+k=1
+K=1  offline_action_MSE=0.111734  smooth(gt)=0.125274  smooth(pred)=0.544591
+k=5
+K=5  offline_action_MSE=0.087090  smooth(gt)=0.125274  smooth(pred)=0.310390
+
+=== GOAL ABLATION ===
+zero_goal
+K=1  offline_action_MSE=0.112034  smooth(gt)=0.125274  smooth(pred)=0.424589
+shuffle_goal
+K=1  offline_action_MSE=0.118839  smooth(gt)=0.125274  smooth(pred)=0.540622
+
+=== IMAGE ABLATION ===
+zero_image
+K=1  offline_action_MSE=0.123155  smooth(gt)=0.125274  smooth(pred)=0.608774
+shuffle_image
+K=1  offline_action_MSE=0.110783  smooth(gt)=0.125274  smooth(pred)=0.544292

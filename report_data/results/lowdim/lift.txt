@@ -1,0 +1,15 @@
+TASK: lift | MODALITY: low-dim | MODEL: InstaFlow-DP
+
+=== BASELINE ===
+k=1
+K=1  offline_action_MSE=0.132160  smooth(gt)=0.418005  smooth(pred)=0.757645
+
+k=5
+K=5  offline_action_MSE=0.112470  smooth(gt)=0.418005  smooth(pred)=0.478333
+
+=== GOAL ABLATION ===
+zero_goal
+K=1  offline_action_MSE=0.147617  smooth(gt)=0.418005  smooth(pred)=0.644689
+
+shuffle_goal
+K=1  offline_action_MSE=0.157262  smooth(gt)=0.418005  smooth(pred)=0.772512

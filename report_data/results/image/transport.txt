@@ -1,0 +1,13 @@
+TASK: transport | MODALITY: image | MODEL: InstaFlow-DP
+
+=== BASELINE ===
+K=1  offline_action_MSE=0.056945  smooth(gt)=0.135483  smooth(pred)=1.031286
+K=5  offline_action_MSE=0.030034  smooth(gt)=0.135483  smooth(pred)=0.084867
+
+=== GOAL ABLATION ===
+K=1  offline_action_MSE=0.074745  smooth(gt)=0.135483  smooth(pred)=1.111336
+K=1  offline_action_MSE=0.059642  smooth(gt)=0.135483  smooth(pred)=1.027945
+
+=== IMAGE ABLATION ===
+K=1  offline_action_MSE=0.134801  smooth(gt)=0.135483  smooth(pred)=1.128399
+K=1  offline_action_MSE=0.080855  smooth(gt)=0.135483  smooth(pred)=1.026240

@@ -1,0 +1,3 @@
+task,K,MSE,smooth_gt,smooth_pred,latency_ms,ckpt
+lift,1,0.132777,0.418005,0.754296,0.775,runs/lift_lowdim/checkpoints/epoch_050.pt
+lift,5,0.111428,0.418005,0.471296,0.775,runs/lift_lowdim/checkpoints/epoch_050.pt

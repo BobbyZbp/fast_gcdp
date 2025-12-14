@@ -1,0 +1,13 @@
+TASK: square | MODALITY: image | MODEL: InstaFlow-DP
+
+=== BASELINE ===
+K=1  offline_action_MSE=0.087605  smooth(gt)=0.124940  smooth(pred)=0.603986
+K=5  offline_action_MSE=0.056741  smooth(gt)=0.124940  smooth(pred)=0.080245
+
+=== GOAL ABLATION ===
+K=1  offline_action_MSE=0.114847  smooth(gt)=0.124940  smooth(pred)=0.703609
+K=1  offline_action_MSE=0.103163  smooth(gt)=0.124940  smooth(pred)=0.615078
+
+=== IMAGE ABLATION ===
+K=1  offline_action_MSE=0.411950  smooth(gt)=0.124940  smooth(pred)=0.873413
+K=1  offline_action_MSE=0.094726  smooth(gt)=0.124940  smooth(pred)=0.597973
