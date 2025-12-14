@@ -1,0 +1,61 @@
+cd ~/fast_gcdp
+mkdir -p data
+
+for task in lift can square transport; do
+  RAW=$(ls datasets_v01/_raw/${task}/ph/*.hdf5 | head -n 1)
+  OUT=data/${task}_samples.pt
+  echo "=== build ${task} ==="
+  echo "input : $RAW"
+  echo "output: $OUT"
+  python scripts/build_from_robomimic_hdf5.py --dataset "$RAW" --output "$OUT"
+done
+
+for task in lift can square transport; do
+  cp datasets_v01/_raw/${task}/ph/${task}_ph_bc_image.hdf5 datasets_v01/${task}_ph_bc_image.hdf5
+done
+
+#following is an example for Square task:
+#build
+python scripts/build_from_robomimic_hdf5.py \
+  --hdf5 datasets_v01/square_ph_bc_image.hdf5 \
+  --out data/square_image_samples.pt \
+  --horizon 10 --max_demos 50 --future_goal
+
+#train
+python train.py \
+  --data data/square_image_samples.pt \
+  --run_dir runs/square_image \
+  --epochs 50 \
+  --batch 64 \
+  --device cuda
+
+#eval
+python eval_offline.py --data data/square_image_samples.pt --ckpt runs/square_image/checkpoints/epoch_050.pt --k 1 --device cuda
+python eval_offline.py --data data/square_image_samples.pt --ckpt runs/square_image/checkpoints/epoch_050.pt --k 5 --device cuda
+python eval_latency.py --data data/square_image_samples.pt --ckpt runs/square_image/checkpoints/epoch_050.pt --k 1 --iters 500 --batch 1 --device cuda
+
+#ablation
+python - <<'PY'
+import torch, copy
+d = torch.load("data/square_image_samples.pt", map_location="cpu")
+
+def is_img(v):
+    return torch.is_tensor(v) and v.ndim == 4 and (v.shape[-1]==3 or v.shape[1]==3)
+
+img_keys = [k for k,v in d.items() if is_img(v)]
+print("image keys:", img_keys)
+
+d0 = copy.deepcopy(d)
+for k in img_keys:
+    d0[k] = torch.zeros_like(d0[k])
+torch.save(d0, "data/square_image_samples_zeroimg.pt")
+
+ds = copy.deepcopy(d)
+N = ds[img_keys[0]].shape[0]
+perm = torch.randperm(N)
+for k in img_keys:
+    ds[k] = ds[k][perm]
+torch.save(ds, "data/square_image_samples_shuffleimg.pt")
+
+print("saved zero/shuffle")
+PY
