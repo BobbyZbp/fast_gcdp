@@ -1,0 +1,3 @@
+TASK: square | MODALITY: low-dim | MODEL: InstaFlow-DP
+batch=1  K=1  avg_latency=0.772 ms/iter
+batch=1  K=5  avg_latency=3.783 ms/iter

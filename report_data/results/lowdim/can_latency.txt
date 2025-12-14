@@ -1,0 +1,3 @@
+TASK: can | MODALITY: low-dim | MODEL: InstaFlow-DP
+batch=1  K=1  avg_latency=0.760 ms/iter
+batch=1  K=5  avg_latency=3.622 ms/iter

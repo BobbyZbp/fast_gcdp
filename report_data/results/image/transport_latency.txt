@@ -1,0 +1,3 @@
+TASK: transport | MODALITY: image | MODEL: InstaFlow-DP
+batch=1  K=1  avg_latency=0.778 ms/iter
+batch=1  K=5  avg_latency=3.718 ms/iter
