@@ -61,44 +61,62 @@ def _maybe_get_list(x) -> Optional[List[str]]:
     return None
 
 
-def extract_modality_keys(config, group: str, modality: str) -> List[str]:
-    """
-    Robustly extract keys from config.observation.modalities.<group>.<modality>
-    group: "obs" or "goal"
-    modality: "low_dim" or "rgb"
-    """
-    # Common robomimic config patterns vary across versions
-    paths_to_try = [
-        ("observation", "modalities", group, modality),
-        ("observation", "modalities", group, modality.upper()),
-    ]
+# def extract_modality_keys(config, group: str, modality: str) -> List[str]:
+#     """
+#     Robustly extract keys from config.observation.modalities.<group>.<modality>
+#     group: "obs" or "goal"
+#     modality: "low_dim" or "rgb"
+#     """
+#     # Common robomimic config patterns vary across versions
+#     paths_to_try = [
+#         ("observation", "modalities", group, modality),
+#         ("observation", "modalities", group, modality.upper()),
+#     ]
 
-    for path in paths_to_try:
-        cur = config
-        ok = True
-        for p in path:
-            if hasattr(cur, p):
-                cur = getattr(cur, p)
-            elif isinstance(cur, dict) and p in cur:
-                cur = cur[p]
-            else:
-                ok = False
-                break
-        if ok:
-            lst = _maybe_get_list(cur)
-            if lst is not None:
-                return lst
+#     for path in paths_to_try:
+#         cur = config
+#         ok = True
+#         for p in path:
+#             if hasattr(cur, p):
+#                 cur = getattr(cur, p)
+#             elif isinstance(cur, dict) and p in cur:
+#                 cur = cur[p]
+#             else:
+#                 ok = False
+#                 break
+#         if ok:
+#             lst = _maybe_get_list(cur)
+#             if lst is not None:
+#                 return lst
 
-    # Some configs store as dict: config.observation.modalities[group][modality]
+#     # Some configs store as dict: config.observation.modalities[group][modality]
+#     try:
+#         cur = config.observation.modalities[group][modality]
+#         lst = _maybe_get_list(cur)
+#         if lst is not None:
+#             return lst
+#     except Exception:
+#         pass
+
+#     return []
+
+
+def extract_modality_keys(config, group: str, modality: str):
+    """
+    Safely extract modality keys from a locked robomimic config.
+    Returns [] if the modality does not exist.
+    """
     try:
-        cur = config.observation.modalities[group][modality]
-        lst = _maybe_get_list(cur)
-        if lst is not None:
-            return lst
-    except Exception:
-        pass
-
-    return []
+        cur = config.observation.modalities
+        cur = cur[group]
+        cur = cur[modality]
+        if isinstance(cur, (list, tuple)):
+            return list(cur)
+        return []
+    except RuntimeError:
+        return []
+    except KeyError:
+        return []
 
 
 # -----------------------------
