@@ -29,8 +29,6 @@ def main():
     config, _ = FileUtils.config_from_checkpoint(ckpt_dict=ckpt)
     ObsUtils.initialize_obs_utils_with_config(config)
 
-    policy.policy.eval()
-
     # -----------------------
     # Load low-dim data
     # -----------------------
