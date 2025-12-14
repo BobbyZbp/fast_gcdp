@@ -1,0 +1,115 @@
+BC CHECKPOINTS:
+
+LIFT_LOWDIM
+
+[eval_bc_on_pt] Predictions shape: torch.Size([1980, 70])
+[eval_bc_on_pt] Ground truth shape: torch.Size([1980, 70])
+
+K=1  offline_action_MSE=0.072797  smooth(gt)=0.418005  smooth(pred)=0.352872
+batch=1  horizon=10  avg_chunk_latency=8.751 ms/iter  avg_step_latency=0.875 ms/step
+
+LIFT_IMAGE
+
+[eval_bc_image_pt] Predictions shape: (2084, 70)
+[eval_bc_image_pt] Ground truth shape: (2084, 70)
+
+K=1  offline_action_MSE=0.173332  smooth(gt)=0.125274  smooth(pred)=0.147348
+
+--- Diagnostics ---
+MSE range: [0.002709, 0.810553]
+Pred action range: [-1.0003, 1.0003]
+GT action range: [-1.0000, 1.0000]
+
+Latency (microbench): horizon=10  avg_chunk=52.914 ms/iter  avg_step=5.291 ms/step
+
+CAN_LOW_DIM
+
+[eval_bc_on_pt] Predictions shape: torch.Size([5305, 70])
+[eval_bc_on_pt] Ground truth shape: torch.Size([5305, 70])
+
+K=1  offline_action_MSE=0.049610  smooth(gt)=0.137553  smooth(pred)=0.235197
+
+Latency: 8.76 ms (114.2 Hz)
+
+--- Diagnostics ---
+MSE range: [0.000643, 0.530979]
+Pred action range: [-1.0004, 1.0004]
+GT action range: [-1.0000, 1.0000]
+
+Latency (microbench): horizon=10  avg_chunk=8.645 ms/iter  avg_step=0.864 ms/step
+(instaflow_) yunting@Taughannock:~/fast_gcdp/eval$ 
+
+CAN_IMAGE
+
+[eval_bc_image_pt] Predictions shape: (5305, 70)
+[eval_bc_image_pt] Ground truth shape: (5305, 70)
+
+K=1  offline_action_MSE=0.565127  smooth(gt)=0.137553  smooth(pred)=0.351361
+
+--- Diagnostics ---
+MSE range: [0.004909, 1.445652]
+Pred action range: [-1.0004, 1.0004]
+GT action range: [-1.0000, 1.0000]
+
+Latency (microbench): horizon=10  avg_chunk=50.065 ms/iter  avg_step=5.007 ms/step
+
+SQUARE LOW_DIM
+
+[eval_bc_on_pt] Predictions shape: torch.Size([6802, 70])
+[eval_bc_on_pt] Ground truth shape: torch.Size([6802, 70])
+
+K=1  offline_action_MSE=0.036935  smooth(gt)=0.124940  smooth(pred)=0.191228
+
+Latency: 8.90 ms (112.3 Hz)
+
+--- Diagnostics ---
+MSE range: [0.000638, 0.663862]
+Pred action range: [-1.0004, 1.0004]
+GT action range: [-1.0000, 1.0000]
+
+Latency (microbench): horizon=10  avg_chunk=8.835 ms/iter  avg_step=0.883 ms/step
+
+SQUARE IMAGE:
+
+[eval_bc_image_pt] Predictions shape: (6802, 70)
+[eval_bc_image_pt] Ground truth shape: (6802, 70)
+
+K=1  offline_action_MSE=0.350668  smooth(gt)=0.124940  smooth(pred)=0.041410
+
+--- Diagnostics ---
+MSE range: [0.006598, 1.024587]
+Pred action range: [-1.0003, 1.0004]
+GT action range: [-1.0000, 1.0000]
+
+Latency (microbench): horizon=10  avg_chunk=51.704 ms/iter  avg_step=5.170 ms/step
+
+TRANSPORT_LOW_DIM
+
+[eval_bc_on_pt] Predictions shape: torch.Size([23004, 140])
+[eval_bc_on_pt] Ground truth shape: torch.Size([23004, 140])
+
+K=1  offline_action_MSE=0.046071  smooth(gt)=0.135483  smooth(pred)=0.535777
+
+Latency: 9.60 ms (104.2 Hz)
+
+--- Diagnostics ---
+MSE range: [0.000220, 0.550102]
+Pred action range: [-1.0005, 1.0004]
+GT action range: [-1.0000, 1.0000]
+
+Latency (microbench): horizon=10  avg_chunk=9.402 ms/iter  avg_step=0.940 ms/step
+
+TRANSPORT IMAGE
+
+[eval_bc_transport_image_pt] Predictions shape: (23004, 140)
+[eval_bc_transport_image_pt] Ground truth shape: (23004, 140)
+
+K=1  offline_action_MSE=0.316031  smooth(gt)=0.135483  smooth(pred)=0.616192
+
+--- Diagnostics ---
+MSE range: [0.003010, 0.866089]
+Pred action range: [-1.0005, 1.0005]
+GT action range: [-1.0000, 1.0000]
+
+Latency (microbench): horizon=10  avg_chunk=90.349 ms/iter  avg_step=9.035 ms/step
+(instaflow_) yunting@Taughannock:~/fast_gcdp/eval$ 
